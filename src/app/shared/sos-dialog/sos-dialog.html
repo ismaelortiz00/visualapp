@@ -1,0 +1,50 @@
+<h2 mat-dialog-title class="titulo">
+  <mat-icon>emergency</mat-icon>
+  ¿Necesitas ayuda?
+</h2>
+
+<mat-dialog-content>
+  @if (buscando()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Obteniendo ubicación" />
+  }
+
+  <mat-nav-list>
+    @if (contacto(); as c) {
+      <a mat-list-item [href]="'tel:' + c.telefono" (click)="ref.close()">
+        <mat-icon matListItemIcon>call</mat-icon>
+        <span matListItemTitle>Llamar a {{ c.nombre }}</span>
+        <span matListItemLine>{{ c.telefono }}</span>
+      </a>
+
+      <a mat-list-item [href]="enlaceWhatsapp()" target="_blank" rel="noopener" (click)="ref.close()">
+        <mat-icon matListItemIcon>share_location</mat-icon>
+        <span matListItemTitle>Enviar mi ubicación por WhatsApp</span>
+        <span matListItemLine>A {{ c.nombre }}</span>
+      </a>
+
+      <a mat-list-item [href]="enlaceSms()" (click)="ref.close()">
+        <mat-icon matListItemIcon>sms</mat-icon>
+        <span matListItemTitle>Enviar mi ubicación por SMS</span>
+        <span matListItemLine>A {{ c.nombre }}</span>
+      </a>
+    } @else {
+      <div class="sin-contacto">
+        <mat-icon>info</mat-icon>
+        <span>No tienes un contacto de emergencia registrado.</span>
+      </div>
+    }
+
+    <a mat-list-item [href]="'tel:' + emergencias" class="llamar-911" (click)="ref.close()">
+      <mat-icon matListItemIcon>local_hospital</mat-icon>
+      <span matListItemTitle>Llamar al {{ emergencias }}</span>
+      <span matListItemLine>ECU 911 · Emergencias</span>
+    </a>
+  </mat-nav-list>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (!contacto()) {
+    <a mat-button routerLink="/perfil" (click)="ref.close()">Ver mi perfil</a>
+  }
+  <button mat-flat-button mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

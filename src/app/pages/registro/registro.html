@@ -1,0 +1,140 @@
+<div class="register-page">
+  <main class="register-container">
+
+    <header class="register-header">
+      <div class="brand-icon">
+        <mat-icon>visibility</mat-icon>
+      </div>
+      <h1>AyudaVisión</h1>
+      <p>Un apoyo en cada paso.</p>
+    </header>
+
+    <mat-card class="register-card" appearance="outlined">
+      <mat-card-content>
+
+        <div class="register-heading">
+          <span class="welcome-label">CREA TU CUENTA</span>
+          <h2>Crear cuenta</h2>
+          <p>Completa tus datos para comenzar. Los campos con * son obligatorios.</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="crearCuenta()" novalidate>
+
+          <h3>
+            <mat-icon>person</mat-icon>
+            Información personal
+          </h3>
+
+          <div class="form-grid">
+            <mat-form-field>
+              <mat-label>Nombres</mat-label>
+              <input matInput formControlName="nombre" autocomplete="given-name" placeholder="Tus nombres" required>
+              @if (form.controls.nombre.invalid) {
+                <mat-error>Escribe tu nombre (mínimo 2 letras)</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Apellidos</mat-label>
+              <input matInput formControlName="apellidos" autocomplete="family-name" placeholder="Tus apellidos">
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Edad</mat-label>
+              <input matInput type="number" formControlName="edad" min="1" max="120" placeholder="Años">
+              @if (form.controls.edad.invalid) {
+                <mat-error>Edad entre 1 y 120</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Número de teléfono</mat-label>
+              <mat-icon matPrefix>call</mat-icon>
+              <input matInput type="tel" formControlName="telefono" autocomplete="tel" placeholder="0991234567">
+              @if (form.controls.telefono.invalid) {
+                <mat-error>Número no válido</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="full-width">
+              <mat-label>Correo electrónico</mat-label>
+              <mat-icon matPrefix>mail</mat-icon>
+              <input matInput type="email" formControlName="correo" autocomplete="email"
+                     placeholder="ejemplo@correo.com" required>
+              @if (form.controls.correo.hasError('required')) {
+                <mat-error>Escribe tu correo</mat-error>
+              } @else if (form.controls.correo.hasError('email')) {
+                <mat-error>El correo no es válido</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="full-width">
+              <mat-label>Contraseña</mat-label>
+              <mat-icon matPrefix>lock</mat-icon>
+              <input matInput [type]="verPassword() ? 'text' : 'password'" formControlName="password"
+                     autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
+              <button mat-icon-button matSuffix type="button" (click)="verPassword.set(!verPassword())"
+                      [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                <mat-icon>{{ verPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              <mat-hint>Mínimo 8 caracteres</mat-hint>
+              @if (form.controls.password.invalid) {
+                <mat-error>La contraseña debe tener al menos 8 caracteres</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-divider class="section-divider" />
+
+          <h3>
+            <mat-icon>emergency</mat-icon>
+            Contacto de emergencia
+          </h3>
+
+          <div class="form-grid">
+            <mat-form-field class="full-width">
+              <mat-label>Nombre del contacto</mat-label>
+              <input matInput formControlName="contacto_emergencia_nombre" placeholder="Nombre y apellido">
+            </mat-form-field>
+
+            <mat-form-field class="full-width">
+              <mat-label>Número del contacto</mat-label>
+              <mat-icon matPrefix>call</mat-icon>
+              <input matInput type="tel" formControlName="contacto_emergencia_telefono"
+                     placeholder="Teléfono de emergencia">
+              <mat-hint>Se usará en el botón SOS para llamar o enviar tu ubicación</mat-hint>
+              @if (form.controls.contacto_emergencia_telefono.invalid) {
+                <mat-error>Número no válido</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <p class="privacy-message">
+            <mat-icon>verified_user</mat-icon>
+            Tus datos se usan para brindarte ayuda. Tu contraseña se guarda cifrada.
+          </p>
+
+          <button mat-flat-button class="register-button boton-grande" type="submit" [disabled]="cargando()">
+            <span class="texto-boton">
+              @if (cargando()) {
+                <mat-progress-spinner mode="indeterminate" diameter="20" />
+                Creando cuenta...
+              } @else {
+                Crear cuenta
+                <mat-icon class="flecha">arrow_forward</mat-icon>
+              }
+            </span>
+          </button>
+
+        </form>
+
+        <p class="login-link">
+          ¿Ya tienes una cuenta?
+          <a routerLink="/">Inicia sesión</a>
+        </p>
+
+      </mat-card-content>
+    </mat-card>
+
+  </main>
+</div>

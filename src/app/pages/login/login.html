@@ -1,0 +1,82 @@
+<div class="login-page">
+  <div class="login-decoration decoration-one"></div>
+  <div class="login-decoration decoration-two"></div>
+
+  <main class="login-container">
+    <section class="login-brand" aria-hidden="true">
+      <div class="brand-icon">
+        <mat-icon>visibility</mat-icon>
+      </div>
+
+      <h1>AyudaVisión</h1>
+      <p>Un apoyo en cada paso.</p>
+
+      <div class="brand-illustration">
+        <mat-icon>accessibility_new</mat-icon>
+      </div>
+
+      <div class="brand-message">
+        Tecnología que te acompaña<br>
+        en cada momento.
+      </div>
+    </section>
+
+    <section class="login-card">
+      <div class="welcome-text">
+        <span class="welcome-label">BIENVENIDO</span>
+        <h2>Iniciar sesión</h2>
+        <p>Qué bueno tenerte de vuelta.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+        <mat-form-field>
+          <mat-label>Correo electrónico</mat-label>
+          <mat-icon matPrefix>mail</mat-icon>
+          <input matInput type="email" formControlName="correo" autocomplete="email"
+                 placeholder="ejemplo@correo.com">
+          @if (form.controls.correo.hasError('required')) {
+            <mat-error>Escribe tu correo</mat-error>
+          } @else if (form.controls.correo.hasError('email')) {
+            <mat-error>El correo no es válido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Contraseña</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input matInput [type]="verPassword() ? 'text' : 'password'" formControlName="password"
+                 autocomplete="current-password" placeholder="Ingresa tu contraseña">
+          <button mat-icon-button matSuffix type="button" (click)="verPassword.set(!verPassword())"
+                  [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <mat-icon>{{ verPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>Escribe tu contraseña</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button class="login-button boton-grande" type="submit" [disabled]="cargando()">
+          <span class="texto-boton">
+            @if (cargando()) {
+              <mat-progress-spinner mode="indeterminate" diameter="20" />
+              Entrando...
+            } @else {
+              Iniciar sesión
+              <mat-icon class="flecha">arrow_forward</mat-icon>
+            }
+          </span>
+        </button>
+      </form>
+
+      <div class="register-text">
+        ¿Todavía no tienes cuenta?
+        <a routerLink="/registro">Crear cuenta</a>
+      </div>
+
+      <p class="security-text">
+        <mat-icon>verified_user</mat-icon>
+        Tus datos están protegidos.
+      </p>
+    </section>
+  </main>
+</div>

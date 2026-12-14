@@ -1,0 +1,292 @@
+<div class="dashboard">
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <mat-icon>visibility</mat-icon>
+      </div>
+      <div>
+        <h2>AyudaVisión</h2>
+        <span>Asistencia visual inteligente</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="connection" [class]="'connection estado-' + conexion()" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        {{ textoConexion() }}
+      </div>
+
+      <button mat-icon-button [matMenuTriggerFor]="menuUsuario" aria-label="Menú de usuario">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      <mat-menu #menuUsuario="matMenu">
+        <a mat-menu-item routerLink="/perfil">
+          <mat-icon>person</mat-icon>
+          <span>Mi perfil</span>
+        </a>
+        <button mat-menu-item (click)="cerrarSesion()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- BIENVENIDA -->
+    <section class="welcome">
+      <div>
+        <span class="welcome-label">SISTEMA DE ASISTENCIA</span>
+        <h1>¡Hola, {{ usuario()?.nombre ?? 'bienvenido' }}!</h1>
+        <p>Estamos atentos a tu entorno para ayudarte.</p>
+      </div>
+
+      <a class="user-icon" routerLink="/perfil" matTooltip="Mi perfil" aria-label="Mi perfil">
+        <mat-icon>person</mat-icon>
+      </a>
+    </section>
+
+    <!-- CÁMARA -->
+    <section class="environment-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-subtitle">VISIÓN ARTIFICIAL</span>
+          <h2>Tu entorno</h2>
+        </div>
+
+        @if (camaraActiva() && conexion() === 'conectado') {
+          <span class="live-label">
+            <span class="status-dot"></span>
+            EN VIVO
+          </span>
+        }
+      </div>
+
+      <div class="camera-view" [class.peligro]="urgencia() === 'alta'">
+
+        <div class="camera-top-info">
+          <span>
+            <mat-icon>videocam</mat-icon>
+            Cámara
+          </span>
+
+          <span>
+            <mat-icon>my_location</mat-icon>
+            {{ modoReloj() ? 'Modo reloj' : 'Modo dirección' }}
+          </span>
+        </div>
+
+        <div class="camera-placeholder">
+
+          <video #videoElement autoplay muted playsinline [hidden]="!camaraActiva()"
+                 aria-label="Imagen de la cámara"></video>
+
+          <canvas #canvasElement hidden></canvas>
+
+          <div class="camera-message" [hidden]="camaraActiva()">
+            <div class="camera-circle">
+              <mat-icon>{{ estadoCamara() === 'Iniciando cámara...' ? 'hourglass_top' : 'videocam_off' }}</mat-icon>
+            </div>
+
+            <h3>{{ estadoCamara() }}</h3>
+            <p>Pulsa «Encender cámara» para empezar.</p>
+          </div>
+
+        </div>
+
+        <div class="camera-bottom-info">
+          <span>
+            <mat-icon>directions_walk</mat-icon>
+            {{ objetosDetectados().length }} objetos
+          </span>
+
+          <span>
+            <mat-icon>graphic_eq</mat-icon>
+            Inteligencia artificial
+          </span>
+        </div>
+
+      </div>
+
+      <!-- BOTONES DE ACCIÓN -->
+      <div class="quick-actions">
+
+        <button class="action-button" type="button" matRipple (click)="alternarVoz()"
+                [class.activo]="vozActivada()" [attr.aria-pressed]="vozActivada()">
+          <mat-icon>{{ vozActivada() ? 'volume_off' : 'volume_up' }}</mat-icon>
+          {{ vozActivada() ? 'Desactivar voz' : 'Activar voz' }}
+        </button>
+
+        <button class="action-button" type="button" matRipple (click)="alternarCamara()"
+                [attr.aria-pressed]="camaraActiva()">
+          <mat-icon>{{ camaraActiva() ? 'videocam_off' : 'videocam' }}</mat-icon>
+          {{ camaraActiva() ? 'Apagar cámara' : 'Encender cámara' }}
+        </button>
+
+        <button class="action-button" type="button" matRipple (click)="repetirAviso()"
+                matTooltip="Lee otra vez lo que hay frente a ti">
+          <mat-icon>replay</mat-icon>
+          Repetir aviso
+        </button>
+
+        <button class="action-button" type="button" matRipple (click)="describirEntorno()"
+                matTooltip="Describe todo lo que ve la cámara">
+          <mat-icon>record_voice_over</mat-icon>
+          ¿Qué hay a mi alrededor?
+        </button>
+
+        <button class="action-button" type="button" matRipple (click)="alternarModoReloj()"
+                [class.activo]="modoReloj()" [attr.aria-pressed]="modoReloj()"
+                matTooltip="Indica la posición como las horas del reloj: «a las 3» es a la derecha">
+          <mat-icon>schedule</mat-icon>
+          {{ modoReloj() ? 'Modo reloj: sí' : 'Modo reloj: no' }}
+        </button>
+
+        <button class="action-button" type="button" matRipple routerLink="/mapa">
+          <mat-icon>map</mat-icon>
+          Ver mapa
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- DETECCIONES -->
+    <section class="location-section" aria-live="polite">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-subtitle">ANÁLISIS DEL ENTORNO</span>
+          <h2>Objetos detectados</h2>
+        </div>
+
+        <mat-icon class="heading-icon">visibility</mat-icon>
+      </div>
+
+      @for (objeto of objetosDetectados(); track $index) {
+        <div class="location-info" [class.peligro]="objeto.hazard">
+          <mat-icon>{{ objeto.hazard ? 'warning' : 'check_circle' }}</mat-icon>
+
+          <div class="info-texto">
+            <strong>{{ objeto.nombre }}</strong>
+            <span>
+              {{ modoReloj() ? 'a las ' + objeto.clock : objeto.direction }} ·
+              {{ objeto.distance_m !== null ? (objeto.distance_m | number: '1.1-1') + ' metros' : 'Distancia no disponible' }}
+            </span>
+          </div>
+
+          <mat-chip-set aria-hidden="true">
+            <mat-chip [class]="'chip-' + objeto.proximity.replace(' ', '-')">{{ objeto.proximity }}</mat-chip>
+          </mat-chip-set>
+        </div>
+      } @empty {
+        <div class="location-info">
+          <mat-icon>search</mat-icon>
+          <div class="info-texto">
+            <strong>{{ camaraActiva() ? 'Analizando entorno' : 'Cámara apagada' }}</strong>
+            <span>{{ camaraActiva() ? 'Esperando detecciones de la cámara...' : 'Enciende la cámara para detectar objetos.' }}</span>
+          </div>
+        </div>
+      }
+
+      <!-- DESCRIPCIÓN -->
+      @if (descripcion()) {
+        <div class="location-info">
+          <mat-icon>record_voice_over</mat-icon>
+          <div class="info-texto">
+            <strong>Descripción del entorno</strong>
+            <span>{{ descripcion() }}</span>
+          </div>
+        </div>
+      }
+
+    </section>
+
+    <!-- ESTADOS -->
+    <section class="status-grid">
+
+      <div class="status-card">
+        <div class="status-icon movement-icon">
+          <mat-icon>directions_walk</mat-icon>
+        </div>
+        <div>
+          <h3>Detección</h3>
+          <p>{{ objetosDetectados().length }} objetos detectados</p>
+        </div>
+        <span class="active-indicator" [class.apagado]="!camaraActiva()"></span>
+      </div>
+
+      <div class="status-card">
+        <div class="status-icon bluetooth-icon">
+          <mat-icon>{{ conexion() === 'conectado' ? 'cloud_done' : 'cloud_off' }}</mat-icon>
+        </div>
+        <div>
+          <h3>Servidor</h3>
+          <p>{{ textoConexion() }}</p>
+        </div>
+        <span class="active-indicator" [class.apagado]="conexion() !== 'conectado'"></span>
+      </div>
+
+      <div class="status-card">
+        <div class="status-icon voice-icon">
+          <mat-icon>{{ vozActivada() ? 'volume_up' : 'volume_off' }}</mat-icon>
+        </div>
+        <div>
+          <h3>Asistente de voz</h3>
+          <p>{{ vozActivada() ? 'Voz activada' : 'Voz desactivada' }}</p>
+        </div>
+        <span class="active-indicator" [class.apagado]="!vozActivada()"></span>
+      </div>
+
+    </section>
+
+    <!-- MAPA -->
+    <a class="share-section" routerLink="/mapa" matRipple>
+      <div class="share-icon">
+        <mat-icon>share_location</mat-icon>
+      </div>
+
+      <div class="share-text">
+        <h3>Ubicación y asistencia</h3>
+        <p>Abre el mapa para ver y compartir tu ubicación.</p>
+      </div>
+
+      <mat-icon class="share-arrow">chevron_right</mat-icon>
+    </a>
+
+    <!-- EMERGENCIA -->
+    <section class="emergency-section">
+      <div>
+        <h3>¿Necesitas ayuda?</h3>
+        <p>Llama o envía tu ubicación a tu contacto de emergencia.</p>
+      </div>
+
+      <button mat-flat-button class="sos-button" type="button" (click)="abrirSos()">
+        <mat-icon>emergency</mat-icon>
+        SOS
+      </button>
+    </section>
+
+  </main>
+
+  <!-- NAVEGACIÓN INFERIOR -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a routerLink="/camara" routerLinkActive="active">
+      <mat-icon>videocam</mat-icon>
+      Cámara
+    </a>
+    <a routerLink="/mapa" routerLinkActive="active">
+      <mat-icon>map</mat-icon>
+      Mapa
+    </a>
+    <a routerLink="/perfil" routerLinkActive="active">
+      <mat-icon>person</mat-icon>
+      Perfil
+    </a>
+  </nav>
+
+</div>

@@ -1,0 +1,143 @@
+<div class="map-page">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <mat-icon>visibility</mat-icon>
+      </div>
+      <div>
+        <h2>AyudaVisión</h2>
+        <span>Un apoyo en cada paso</span>
+      </div>
+    </div>
+
+    <div class="gps-status" [class.sin-gps]="!posicion()" role="status" aria-live="polite">
+      <span class="status-dot"></span>
+      {{ posicion() ? 'GPS activo' : (error() ? 'GPS sin permiso' : 'Buscando GPS...') }}
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <section class="welcome">
+      <div>
+        <span class="section-subtitle">UBICACIÓN Y ORIENTACIÓN</span>
+        <h1>Mi ubicación</h1>
+        <p>Encuentra tu ubicación y mantente conectado.</p>
+      </div>
+      <button class="location-icon" type="button" (click)="leerUbicacion()"
+              matTooltip="Leer mi ubicación en voz alta" aria-label="Leer mi ubicación en voz alta">
+        <mat-icon>record_voice_over</mat-icon>
+      </button>
+    </section>
+
+    <section class="map-card">
+      <div class="map-heading">
+        <div>
+          <h2>Mapa</h2>
+          <p>Tu ubicación actual</p>
+        </div>
+        <span class="map-tag">
+          <mat-icon>my_location</mat-icon>
+          Mi ubicación
+        </span>
+      </div>
+
+      @if (buscando()) {
+        <mat-progress-bar mode="indeterminate" class="map-progress" aria-label="Buscando ubicación" />
+      }
+
+      @if (urlMapa(); as url) {
+        <iframe class="map-real" [src]="url" title="Mapa con tu ubicación" loading="lazy"></iframe>
+      } @else {
+        <div class="map-placeholder">
+          <div class="map-roads road-one"></div>
+          <div class="map-roads road-two"></div>
+          <div class="map-roads road-three"></div>
+          <div class="map-roads road-four"></div>
+
+          <div class="map-location-marker">
+            <span class="marker-pulse"></span>
+            <mat-icon>location_searching</mat-icon>
+          </div>
+
+          <div class="map-demo-label">
+            <mat-icon>{{ error() ? 'location_disabled' : 'map' }}</mat-icon>
+            {{ error() || 'Obteniendo tu ubicación...' }}
+          </div>
+        </div>
+      }
+
+      <div class="map-footer">
+        <div class="gps-indicator">
+          <mat-icon>my_location</mat-icon>
+          <div>
+            @if (posicion(); as p) {
+              <strong>{{ p.lat | number: '1.5-5' }}, {{ p.lon | number: '1.5-5' }}</strong>
+              <span>Precisión: ± {{ p.precision | number: '1.0-0' }} m</span>
+            } @else {
+              <strong>Sin ubicación todavía</strong>
+              <span>Permite el acceso a la ubicación en el navegador</span>
+            }
+          </div>
+        </div>
+
+        <div class="map-buttons">
+          <button mat-icon-button class="center-button" type="button" (click)="compartir()"
+                  [disabled]="!posicion()" matTooltip="Compartir ubicación" aria-label="Compartir ubicación">
+            <mat-icon>share</mat-icon>
+          </button>
+          <button mat-icon-button class="center-button" type="button" (click)="centrar()"
+                  matTooltip="Actualizar ubicación" aria-label="Actualizar ubicación">
+            <mat-icon>center_focus_strong</mat-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="address-card">
+      <div class="address-icon">
+        <mat-icon>place</mat-icon>
+      </div>
+      <div class="address-texto">
+        <span>UBICACIÓN ACTUAL</span>
+        <h3>{{ direccion() || (posicion() ? 'Dirección no disponible' : 'Buscando...') }}</h3>
+        @if (enlaceMapa(); as enlace) {
+          <a [href]="enlace" target="_blank" rel="noopener">Abrir en Google Maps</a>
+        } @else {
+          <p>Esperando la ubicación del dispositivo</p>
+        }
+      </div>
+    </section>
+
+    <section class="emergency-card">
+      <div class="emergency-icon">
+        <mat-icon>emergency</mat-icon>
+      </div>
+      <div class="emergency-text">
+        <h3>¿Necesitas ayuda?</h3>
+        <p>Llama o envía tu ubicación a tu contacto de emergencia.</p>
+      </div>
+      <button mat-flat-button class="sos-button" type="button" (click)="abrirSos()">
+        SOS
+      </button>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a routerLink="/camara" routerLinkActive="active">
+      <mat-icon>videocam</mat-icon>
+      <span>Cámara</span>
+    </a>
+    <a routerLink="/mapa" routerLinkActive="active">
+      <mat-icon>map</mat-icon>
+      <span>Mapa</span>
+    </a>
+    <a routerLink="/perfil" routerLinkActive="active">
+      <mat-icon>person</mat-icon>
+      <span>Perfil</span>
+    </a>
+  </nav>
+
+</div>

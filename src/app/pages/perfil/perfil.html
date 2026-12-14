@@ -1,0 +1,104 @@
+<div class="perfil-page">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <mat-icon>visibility</mat-icon>
+      </div>
+      <div>
+        <h2>AyudaVisión</h2>
+        <span>Un apoyo en cada paso</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenido">
+    @if (usuario(); as u) {
+      <section class="cabecera">
+        <div class="avatar" aria-hidden="true">{{ iniciales() }}</div>
+        <div>
+          <span class="subtitulo">MI PERFIL</span>
+          <h1>{{ u.nombre }} {{ u.apellidos }}</h1>
+          <p>{{ u.correo }}</p>
+        </div>
+      </section>
+
+      <mat-card appearance="outlined" class="tarjeta">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="icono-tarjeta">person</mat-icon>
+          <mat-card-title>Información personal</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-list>
+            <mat-list-item>
+              <mat-icon matListItemIcon>badge</mat-icon>
+              <span matListItemTitle>Nombre</span>
+              <span matListItemLine>{{ u.nombre }} {{ u.apellidos }}</span>
+            </mat-list-item>
+            <mat-list-item>
+              <mat-icon matListItemIcon>cake</mat-icon>
+              <span matListItemTitle>Edad</span>
+              <span matListItemLine>{{ u.edad ? u.edad + ' años' : 'No registrada' }}</span>
+            </mat-list-item>
+            <mat-list-item>
+              <mat-icon matListItemIcon>call</mat-icon>
+              <span matListItemTitle>Teléfono</span>
+              <span matListItemLine>{{ u.telefono || 'No registrado' }}</span>
+            </mat-list-item>
+            <mat-list-item>
+              <mat-icon matListItemIcon>mail</mat-icon>
+              <span matListItemTitle>Correo</span>
+              <span matListItemLine>{{ u.correo }}</span>
+            </mat-list-item>
+          </mat-list>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="tarjeta">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="icono-tarjeta emergencia">emergency</mat-icon>
+          <mat-card-title>Contacto de emergencia</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (u.contacto_emergencia_telefono) {
+            <mat-list>
+              <mat-list-item>
+                <mat-icon matListItemIcon>person</mat-icon>
+                <span matListItemTitle>{{ u.contacto_emergencia_nombre || 'Contacto' }}</span>
+                <span matListItemLine>{{ u.contacto_emergencia_telefono }}</span>
+              </mat-list-item>
+            </mat-list>
+          } @else {
+            <p class="vacio">No registraste un contacto de emergencia.</p>
+          }
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-flat-button class="sos-button" (click)="abrirSos()">
+            <mat-icon>emergency</mat-icon>
+            SOS
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+      <button mat-stroked-button class="boton-grande salir" (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        Cerrar sesión
+      </button>
+    }
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a routerLink="/camara" routerLinkActive="active">
+      <mat-icon>videocam</mat-icon>
+      <span>Cámara</span>
+    </a>
+    <a routerLink="/mapa" routerLinkActive="active">
+      <mat-icon>map</mat-icon>
+      <span>Mapa</span>
+    </a>
+    <a routerLink="/perfil" routerLinkActive="active">
+      <mat-icon>person</mat-icon>
+      <span>Perfil</span>
+    </a>
+  </nav>
+</div>
